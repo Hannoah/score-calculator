@@ -2,8 +2,9 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
   <meta name="theme-color" content="#f2f4f7" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="판돈 계산기" />
   <title>판돈 계산기</title>
@@ -66,9 +67,16 @@
       font-family: inherit;
     }
 
+    button {
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
     .app {
       width: 100%;
       max-width: 720px;
+      height: 100vh;
       height: 100dvh;
       margin: 0 auto;
       padding:
@@ -375,6 +383,8 @@
       flex: 1;
       overflow: auto;
       -webkit-overflow-scrolling: touch;
+      scroll-snap-type: x proximity;
+      overscroll-behavior: contain;
     }
 
     table.score-table {
@@ -403,9 +413,10 @@
       position: sticky;
       left: 0;
       z-index: 2;
-      width: 52px;
-      min-width: 52px;
-      max-width: 52px;
+      width: 58px;
+      min-width: 58px;
+      max-width: 58px;
+      padding: 2px 3px;
       background: var(--bg-subtle);
       color: var(--muted);
       font-size: var(--fs-sm);
@@ -423,6 +434,7 @@
       line-height: 1.15;
       margin-top: 2px;
       font-variant-numeric: tabular-nums;
+      word-break: break-all;
     }
 
     /* 상단 참가자 헤더 + 합계 고정 */
@@ -432,7 +444,8 @@
       z-index: 3;
       background: var(--surface);
       border-bottom: 2px solid var(--line-strong);
-      min-width: 102px;
+      min-width: 96px;
+      scroll-snap-align: start;
     }
 
     .score-table thead th.round-col {
@@ -681,6 +694,17 @@
     @keyframes modalPop {
       from { opacity: 0; transform: scale(0.93) translateY(8px); }
       to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @media (max-height: 680px) {
+      .app { gap: 7px; }
+      .sheet { gap: 7px; padding-top: 10px; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+      .toggle-btn { height: 44px; }
+      .pad-display { padding: 8px 12px; }
+      .quick-btn { height: 38px; }
+      .key { height: 46px; }
+      .confirm-btn { height: 48px; }
+      .cell-btn { height: 52px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
