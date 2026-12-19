@@ -412,6 +412,19 @@
       font-weight: 700;
     }
 
+    .round-col.mismatch {
+      background: var(--minus-soft);
+      color: var(--minus);
+    }
+
+    .round-diff {
+      display: block;
+      font-size: var(--fs-xs);
+      line-height: 1.15;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
     /* 상단 참가자 헤더 + 합계 고정 */
     .score-table thead th {
       position: sticky;
@@ -1660,6 +1673,24 @@
           roundTh.scope = 'row';
           roundTh.className = 'round-col';
           roundTh.textContent = `${r + 1}판`;
+
+          let rowFilled = 0;
+          let rowSum = 0;
+          for (const p of players) {
+            const v = p.scores[r];
+            if (typeof v === 'number' && Number.isFinite(v)) {
+              rowFilled += 1;
+              rowSum += v;
+            }
+          }
+          if (rowFilled === players.length && rowSum !== 0) {
+            roundTh.classList.add('mismatch');
+            const diffEl = document.createElement('span');
+            diffEl.className = 'round-diff';
+            diffEl.textContent = formatSigned(rowSum);
+            roundTh.appendChild(diffEl);
+          }
+
           tr.appendChild(roundTh);
 
           for (const p of players) {
