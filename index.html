@@ -1,0 +1,2010 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#f2f4f7" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="점수판" />
+  <title>점수판</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-kopubworld@1.0.3/css/dotum.min.css" />
+  <style>
+    :root {
+      --bg: #f2f4f7;
+      --bg-subtle: #f7f8fa;
+      --surface: #ffffff;
+      --ink: #191f28;
+      --muted: #6b7684;
+      --muted-light: #9ca5b1;
+      --line: #e5e8eb;
+      --line-strong: #d1d6db;
+      --key-active: #e5e8eb;
+      --plus: #3182f6;
+      --plus-soft: #edf4ff;
+      --plus-border: #c9e0ff;
+      --minus: #f04452;
+      --minus-soft: #ffeff0;
+      --minus-border: #ffd0d4;
+      --gold-soft: #191f28;
+      --gold-ink: #ffffff;
+      --shadow: 0 1px 2px rgba(25, 31, 40, 0.03), 0 4px 12px rgba(25, 31, 40, 0.04);
+      --radius: 18px;
+      --radius-btn: 14px;
+      --radius-sm: 12px;
+      --fs-xs: 12px;
+      --fs-sm: 14px;
+      --fs-md: 16px;
+      --fs-lg: 18px;
+      --fs-xl: 20px;
+      --fs-2xl: 24px;
+      --fs-display: 32px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'KoPubWorld Dotum', 'KoPubWorldDotum', -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+      overscroll-behavior-y: contain;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    button, input {
+      font-family: inherit;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 720px;
+      height: 100dvh;
+      margin: 0 auto;
+      padding:
+        max(10px, env(safe-area-inset-top))
+        max(10px, env(safe-area-inset-right))
+        max(10px, env(safe-area-inset-bottom))
+        max(10px, env(safe-area-inset-left));
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .screen {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1 1 0;
+      min-height: 0;
+      animation: screenIn 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes screenIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .screen[hidden] {
+      display: none;
+    }
+
+    /* 1단계: 참가자 설정 화면 */
+    .setup-header {
+      padding: 16px 4px 6px;
+      flex-shrink: 0;
+    }
+
+    .setup-title {
+      margin: 0 0 4px;
+      font-size: var(--fs-display);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .setup-sub {
+      margin: 0;
+      font-size: var(--fs-md);
+      color: var(--muted);
+    }
+
+    .setup-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      flex: 1 1 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow: hidden;
+    }
+
+    .setup-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .setup-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 12px 14px;
+      animation: itemPop 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes itemPop {
+      from { opacity: 0; transform: translateY(6px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .setup-item-name {
+      font-size: var(--fs-lg);
+      font-weight: 700;
+      color: var(--ink);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .setup-remove-btn {
+      width: 34px;
+      height: 34px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--muted);
+      font-size: var(--fs-lg);
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: manipulation;
+      flex-shrink: 0;
+    }
+
+    .setup-remove-btn:active {
+      background: var(--key-active);
+    }
+
+    .start-btn {
+      height: 56px;
+      border: none;
+      border-radius: var(--radius-btn);
+      background: var(--ink);
+      color: var(--surface);
+      font-size: var(--fs-md);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      touch-action: manipulation;
+      flex-shrink: 0;
+    }
+
+    .start-btn:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+
+    .start-btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    /* 2단계: 점수판 상단 슬림 바 */
+    .board-bar {
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 8px 10px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .nav-btn {
+      width: 40px;
+      height: 38px;
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--bg);
+      color: var(--ink);
+      font-size: var(--fs-xl);
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nav-btn:active {
+      background: var(--key-active);
+    }
+
+    .nav-btn.text {
+      width: auto;
+      padding: 0 11px;
+      font-size: var(--fs-sm);
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .board-title {
+      font-size: var(--fs-md);
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .result-warn {
+      margin: -4px 0 12px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--minus-soft);
+      color: var(--minus);
+      border: 1px solid var(--minus-border);
+      font-size: var(--fs-sm);
+      font-weight: 700;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .add-form {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .name-input {
+      flex: 1;
+      min-width: 0;
+      height: 50px;
+      border: 1.5px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 0 14px;
+      font-size: var(--fs-md);
+      font-weight: 700;
+      color: var(--ink);
+      background: var(--bg);
+      outline: none;
+      transition: border-color 0.14s ease, background-color 0.14s ease;
+    }
+
+    .name-input:focus {
+      border-color: var(--plus);
+      background: var(--surface);
+    }
+
+    .add-btn {
+      width: 50px;
+      height: 50px;
+      padding: 0;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: var(--ink);
+      color: var(--surface);
+      font-size: var(--fs-2xl);
+      font-weight: 700;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: manipulation;
+      flex-shrink: 0;
+    }
+
+    .add-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* 점수판 표 영역 */
+    .sheet-card {
+      flex: 1 1 0;
+      min-height: 0;
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .empty-state {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 28px 20px;
+      color: var(--muted);
+      gap: 8px;
+    }
+
+    .empty-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--bg);
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 4px;
+    }
+
+    .empty-title {
+      font-size: var(--fs-lg);
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .empty-desc {
+      font-size: var(--fs-sm);
+      line-height: 1.5;
+    }
+
+    .table-scroll {
+      flex: 1;
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table.score-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      table-layout: fixed;
+    }
+
+    .score-table th,
+    .score-table td {
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      text-align: center;
+      padding: 0;
+      vertical-align: middle;
+    }
+
+    .score-table th:last-child,
+    .score-table td:last-child {
+      border-right: none;
+    }
+
+    /* 좌측 판 번호 고정 열 */
+    .round-col {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      width: 52px;
+      min-width: 52px;
+      max-width: 52px;
+      background: var(--bg-subtle);
+      color: var(--muted);
+      font-size: var(--fs-sm);
+      font-weight: 700;
+    }
+
+    /* 상단 참가자 헤더 + 합계 고정 */
+    .score-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 3;
+      background: var(--surface);
+      border-bottom: 2px solid var(--line-strong);
+      min-width: 102px;
+    }
+
+    .score-table thead th.round-col {
+      z-index: 4;
+      background: var(--bg);
+      font-size: var(--fs-sm);
+      color: var(--muted);
+      padding: 8px 4px;
+    }
+
+    .player-header-btn {
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 10px 6px 8px;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .player-header-btn:active {
+      background: var(--bg);
+    }
+
+    .leader-badge {
+      display: inline-block;
+      font-size: var(--fs-xs);
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      color: var(--gold-ink);
+      line-height: 1.4;
+    }
+
+    .player-name {
+      font-size: var(--fs-md);
+      font-weight: 700;
+      color: var(--ink);
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .player-total {
+      font-size: var(--fs-2xl);
+      font-weight: 700;
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .player-total.plus { color: var(--plus); }
+    .player-total.minus { color: var(--minus); }
+
+    /* 점수 칸 */
+    .cell-btn {
+      width: 100%;
+      height: 58px;
+      border: none;
+      background: var(--surface);
+      font-size: var(--fs-xl);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted-light);
+      padding: 0 4px;
+    }
+
+    .cell-btn:active {
+      background: var(--bg);
+    }
+
+    .cell-btn.plus {
+      color: var(--plus);
+      background: var(--plus-soft);
+    }
+
+    .cell-btn.minus {
+      color: var(--minus);
+      background: var(--minus-soft);
+    }
+
+    .cell-btn.next-empty {
+      font-size: var(--fs-2xl);
+      font-weight: 700;
+      color: var(--muted-light);
+      background: var(--bg-subtle);
+    }
+
+    /* 하단 버튼 바 */
+    .bottom-bar {
+      display: flex;
+      flex-shrink: 0;
+    }
+
+    .bar-btn {
+      flex: 1;
+      height: 56px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: var(--fs-md);
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: var(--shadow);
+    }
+
+    .bar-btn.primary {
+      background: var(--plus);
+      border-color: var(--plus);
+      color: var(--surface);
+    }
+
+    .bar-btn:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+
+    .bar-btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    /* 오버레이 / 모달 / 하단 숫자패드 시트 */
+    button {
+      transition: transform 0.06s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.1s ease, border-color 0.1s ease, box-shadow 0.1s ease, opacity 0.1s ease;
+    }
+
+    .player-total.bump {
+      animation: totalBump 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes totalBump {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.14); }
+      100% { transform: scale(1); }
+    }
+
+    .cell-btn.flash-plus {
+      animation: flashPlus 0.28s ease;
+    }
+
+    .cell-btn.flash-minus {
+      animation: flashMinus 0.28s ease;
+    }
+
+    .cell-btn.flash-neutral {
+      animation: flashNeutral 0.28s ease;
+    }
+
+    @keyframes flashPlus {
+      0% { background: var(--plus-border); transform: scale(1.06); }
+      100% { background: var(--plus-soft); transform: scale(1); }
+    }
+
+    @keyframes flashMinus {
+      0% { background: var(--minus-border); transform: scale(1.06); }
+      100% { background: var(--minus-soft); transform: scale(1); }
+    }
+
+    @keyframes flashNeutral {
+      0% { background: var(--line-strong); transform: scale(1.06); }
+      100% { background: var(--surface); transform: scale(1); }
+    }
+
+    .pad-value.tick {
+      animation: valueTick 0.1s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes valueTick {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.08); }
+      100% { transform: scale(1); }
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.5);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 30;
+      animation: fadeIn 0.11s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .overlay.center {
+      align-items: center;
+      padding: 18px;
+    }
+
+    .overlay[hidden] {
+      display: none;
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 480px;
+      max-height: 92dvh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-radius: 24px 24px 0 0;
+      padding:
+        14px
+        max(14px, env(safe-area-inset-right))
+        max(16px, env(safe-area-inset-bottom))
+        max(14px, env(safe-area-inset-left));
+      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.22);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      animation: sheetUp 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes sheetUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 390px;
+      background: var(--surface);
+      border-radius: 22px;
+      padding: 22px 18px 18px;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.25);
+      animation: modalPop 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.93) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .sheet-title {
+      font-size: var(--fs-lg);
+      font-weight: 700;
+    }
+
+    .sheet-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      border-radius: 999px;
+      font-size: var(--fs-xl);
+      font-weight: 700;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .mini-btn.danger {
+      color: var(--minus);
+      border-color: var(--minus-border);
+      background: var(--minus-soft);
+    }
+
+    .pad-display {
+      border: 2px solid var(--line);
+      border-radius: 14px;
+      padding: 10px 14px;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .pad-label {
+      font-size: var(--fs-sm);
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .pad-value {
+      font-size: var(--fs-display);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .pad-value.plus { color: var(--plus); }
+    .pad-value.minus { color: var(--minus); }
+
+    .pad-value.placeholder {
+      color: var(--muted-light);
+    }
+
+    .sign-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .toggle-btn {
+      height: 52px;
+      border: 2px solid var(--line);
+      border-radius: 14px;
+      background: var(--surface);
+      color: var(--muted);
+      font-size: var(--fs-display);
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .toggle-btn.active.plus {
+      background: var(--plus);
+      border-color: var(--plus);
+      color: var(--surface);
+    }
+
+    .toggle-btn.active.minus {
+      background: var(--minus);
+      border-color: var(--minus);
+      color: var(--surface);
+    }
+
+    .confirm-btn {
+      width: 100%;
+      height: 56px;
+      border: none;
+      border-radius: var(--radius-btn);
+      background: var(--ink);
+      color: var(--surface);
+      font-size: var(--fs-2xl);
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .confirm-btn:active {
+      transform: scale(0.98);
+    }
+
+    .pad-display.shake {
+      animation: shake 0.24s ease;
+      border-color: var(--minus);
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    .quick-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .quick-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .add-btn,
+    .start-btn,
+    .bar-btn.primary,
+    .confirm-btn {
+      box-shadow: 0 3px 0 rgba(15, 23, 42, 0.22), 0 6px 14px rgba(15, 23, 42, 0.14);
+    }
+
+    .add-btn:active,
+    .start-btn:active:not(:disabled),
+    .bar-btn.primary:active:not(:disabled),
+    .confirm-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(15, 23, 42, 0.22), 0 2px 6px rgba(15, 23, 42, 0.12);
+    }
+
+    .quick-btn {
+      height: 42px;
+      border: 1px solid var(--plus-border);
+      border-radius: 11px;
+      background: var(--plus-soft);
+      color: var(--plus);
+      font-size: var(--fs-sm);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 2px 0 rgba(49, 130, 246, 0.16);
+    }
+
+    .quick-btn.minus {
+      color: var(--minus);
+      border-color: var(--minus-border);
+      background: var(--minus-soft);
+      box-shadow: 0 2px 0 rgba(240, 68, 82, 0.16);
+    }
+
+    .quick-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 0 0 transparent;
+      filter: brightness(0.96);
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .key {
+      height: 52px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: var(--fs-2xl);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 3px 0 rgba(15, 23, 42, 0.08);
+    }
+
+    .key:active {
+      background: var(--key-active);
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(15, 23, 42, 0.06);
+    }
+
+    .key.sub {
+      font-size: var(--fs-lg);
+      background: var(--bg);
+      color: var(--muted);
+    }
+
+    .modal h2 {
+      margin: 0 0 12px;
+      font-size: var(--fs-xl);
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .modal-desc {
+      margin: 0 0 16px;
+      font-size: var(--fs-sm);
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    .rank-list {
+      list-style: none;
+      margin: 0 0 16px;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 45dvh;
+      overflow-y: auto;
+    }
+
+    .rank-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg);
+      border-radius: 14px;
+      padding: 12px 14px;
+      animation: itemPop 0.14s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .rank-item.top {
+      background: var(--line);
+    }
+
+    .rank-num {
+      font-size: var(--fs-md);
+      font-weight: 700;
+      min-width: 44px;
+      color: var(--muted);
+    }
+
+    .rank-item.top .rank-num {
+      color: var(--ink);
+    }
+
+    .rank-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .rank-name {
+      font-size: var(--fs-md);
+      font-weight: 700;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .rank-sub {
+      font-size: var(--fs-sm);
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rank-total {
+      font-size: var(--fs-xl);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rank-total.plus { color: var(--plus); }
+    .rank-total.minus { color: var(--minus); }
+
+    .modal-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .modal-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .modal-btn {
+      height: 50px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: var(--fs-md);
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .modal-btn.dark {
+      background: var(--ink);
+      color: var(--surface);
+      border-color: var(--ink);
+    }
+
+    .modal-btn.danger {
+      background: var(--minus);
+      color: var(--surface);
+      border-color: var(--minus);
+    }
+
+    .edit-name-input {
+      width: 100%;
+      height: 50px;
+      border: 2px solid var(--line);
+      border-radius: 12px;
+      padding: 0 14px;
+      font-size: var(--fs-lg);
+      font-weight: 700;
+      margin-bottom: 12px;
+      outline: none;
+    }
+
+    .edit-name-input:focus {
+      border-color: var(--plus);
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <!-- 1단계: 참가자 등록 화면 -->
+    <section class="screen" id="setupView" aria-label="참가자 설정">
+      <header class="setup-header">
+        <h1 class="setup-title">점수판</h1>
+        <p class="setup-sub">참가자 이름 입력</p>
+      </header>
+
+      <div class="setup-card">
+        <form class="add-form" id="addPlayerForm">
+          <input
+            type="text"
+            id="playerNameInput"
+            class="name-input"
+            placeholder="이름 입력"
+            maxlength="12"
+            autocomplete="off"
+          />
+          <button type="submit" class="add-btn" aria-label="참가자 추가">+</button>
+        </form>
+
+        <div class="empty-state" id="emptyState">
+          <div class="empty-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+              <line x1="10" y1="10" x2="10" y2="20"></line>
+            </svg>
+          </div>
+          <div class="empty-title">참가자 없음</div>
+          <div class="empty-desc">이름을 입력하고 <b>+</b> 를 누르세요</div>
+        </div>
+
+        <ul class="setup-list" id="setupList" hidden></ul>
+      </div>
+
+      <button type="button" class="start-btn" id="startBtn" disabled>시작</button>
+    </section>
+
+    <!-- 2단계: 점수판 화면 -->
+    <section class="screen" id="boardView" aria-label="점수 입력 화면" hidden>
+      <header class="board-bar">
+        <button type="button" class="nav-btn" id="backToSetupBtn" aria-label="뒤로 가기">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+        <span class="board-title" id="playerCount">점수판</span>
+        <button type="button" class="nav-btn text" id="resetBtn">지우기</button>
+      </header>
+
+      <section class="sheet-card" aria-label="참가자별 점수표">
+        <div class="table-scroll" id="tableScroll">
+          <table class="score-table" id="scoreTable">
+            <thead id="tableHead"></thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <footer class="bottom-bar">
+        <button type="button" class="bar-btn primary" id="resultBtn">결과</button>
+      </footer>
+    </section>
+  </main>
+
+  <!-- 점수 입력 하단 시트 -->
+  <div class="overlay" id="padOverlay" role="dialog" aria-modal="true" aria-labelledby="padTitle" hidden>
+    <div class="sheet">
+      <div class="sheet-head">
+        <span class="sheet-title" id="padTitle">점수 입력</span>
+        <div class="sheet-actions">
+          <button type="button" class="mini-btn danger" id="padDeleteBtn" aria-label="칸 지우기" hidden>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+              <path d="M10 11v6"></path>
+              <path d="M14 11v6"></path>
+              <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+            </svg>
+          </button>
+          <button type="button" class="mini-btn" id="padCloseBtn" aria-label="닫기">×</button>
+        </div>
+      </div>
+
+      <div class="sign-toggle" role="group" aria-label="부호 선택">
+        <button type="button" class="toggle-btn plus active" id="signPlusBtn" aria-pressed="true" aria-label="더하기">+</button>
+        <button type="button" class="toggle-btn minus" id="signMinusBtn" aria-pressed="false" aria-label="빼기">−</button>
+      </div>
+
+      <div class="pad-display" id="padDisplay">
+        <span class="pad-label" id="padLabel">숫자 입력</span>
+        <span class="pad-value placeholder" id="padValue">0</span>
+      </div>
+
+      <div class="quick-group" id="quickRow" role="group" aria-label="빠른 금액 조정">
+        <div class="quick-row">
+          <button type="button" class="quick-btn" data-delta="100">+100</button>
+          <button type="button" class="quick-btn" data-delta="500">+500</button>
+          <button type="button" class="quick-btn" data-delta="1000">+1,000</button>
+          <button type="button" class="quick-btn" data-delta="5000">+5,000</button>
+        </div>
+        <div class="quick-row">
+          <button type="button" class="quick-btn minus" data-delta="-100">−100</button>
+          <button type="button" class="quick-btn minus" data-delta="-500">−500</button>
+          <button type="button" class="quick-btn minus" data-delta="-1000">−1,000</button>
+          <button type="button" class="quick-btn minus" data-delta="-5000">−5,000</button>
+        </div>
+      </div>
+
+      <div class="keypad" id="keypad" role="group" aria-label="숫자 버튼">
+        <button type="button" class="key" data-key="1">1</button>
+        <button type="button" class="key" data-key="2">2</button>
+        <button type="button" class="key" data-key="3">3</button>
+        <button type="button" class="key" data-key="4">4</button>
+        <button type="button" class="key" data-key="5">5</button>
+        <button type="button" class="key" data-key="6">6</button>
+        <button type="button" class="key" data-key="7">7</button>
+        <button type="button" class="key" data-key="8">8</button>
+        <button type="button" class="key" data-key="9">9</button>
+        <button type="button" class="key sub" data-key="00">00</button>
+        <button type="button" class="key" data-key="0">0</button>
+        <button type="button" class="key sub" data-key="back" aria-label="한 글자 지우기">⌫</button>
+      </div>
+
+      <button type="button" class="confirm-btn" id="padConfirmBtn" aria-label="입력 완료">✓</button>
+    </div>
+  </div>
+
+  <!-- 참가자 이름 수정 / 삭제 모달 -->
+  <div class="overlay center" id="playerOverlay" role="dialog" aria-modal="true" aria-labelledby="playerModalTitle" hidden>
+    <div class="modal">
+      <h2 id="playerModalTitle">참가자 수정</h2>
+      <input type="text" class="edit-name-input" id="editNameInput" maxlength="12" autocomplete="off" />
+      <div class="modal-stack">
+        <div class="modal-row">
+          <button type="button" class="modal-btn" id="cancelPlayerBtn">취소</button>
+          <button type="button" class="modal-btn dark" id="savePlayerBtn">저장</button>
+        </div>
+        <button type="button" class="modal-btn danger" id="deletePlayerBtn">삭제</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 최종 결과 모달 -->
+  <div class="overlay center" id="resultOverlay" role="dialog" aria-modal="true" aria-labelledby="resultTitle" hidden>
+    <div class="modal">
+      <h2 id="resultTitle">순위</h2>
+      <div class="result-warn" id="resultWarn" hidden></div>
+      <ul class="rank-list" id="rankList"></ul>
+      <div class="modal-stack">
+        <button type="button" class="modal-btn dark" id="continueBtn">계속</button>
+        <div class="modal-row">
+          <button type="button" class="modal-btn" id="clearScoresBtn">점수 지우기</button>
+          <button type="button" class="modal-btn danger" id="clearAllFromResultBtn">초기화</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 점수 지우기 확인 모달 -->
+  <div class="overlay center" id="resetOverlay" role="dialog" aria-modal="true" aria-labelledby="resetTitle" hidden>
+    <div class="modal">
+      <h2 id="resetTitle">점수 지우기</h2>
+      <p class="modal-desc">참가자는 남고 점수만 0이 됩니다.</p>
+      <div class="modal-row">
+        <button type="button" class="modal-btn" id="cancelResetBtn">취소</button>
+        <button type="button" class="modal-btn danger" id="resetScoresBtn">지우기</button>
+      </div>
+    </div>
+  </div>
+
+  <script id="score-logic">
+    (function (root) {
+      'use strict';
+
+      const MAX_DIGITS = 9;
+      const STORAGE_KEY = 'score_calculator_sheet_v2';
+
+      function sanitizeInput(current, key) {
+        if (key === 'clear') return '';
+        if (key === 'back') return current.slice(0, -1);
+        if (!/^(?:[0-9]|00)$/.test(key)) return current;
+
+        const next = (current === '0' ? '' : current) + key;
+        const trimmed = next.replace(/^0+/, '');
+        if (!trimmed) return '';
+        return trimmed.length > MAX_DIGITS ? current : trimmed;
+      }
+
+      function applyQuickDelta(sign, rawInput, delta) {
+        const magnitude = Number(rawInput) || 0;
+        const current = sign === '-' ? -magnitude : magnitude;
+        const amount = Number(delta);
+        if (!Number.isFinite(amount) || amount === 0) {
+          return { sign, input: rawInput };
+        }
+        const next = current + amount;
+        const nextAbs = String(Math.abs(next));
+        if (nextAbs.length > MAX_DIGITS) {
+          return { sign, input: rawInput };
+        }
+        if (next === 0) return { sign: '+', input: '' };
+        return { sign: next < 0 ? '-' : '+', input: nextAbs };
+      }
+
+      function trimTrailingNulls(scores) {
+        const out = scores.slice();
+        while (out.length > 0 && out[out.length - 1] == null) out.pop();
+        return out;
+      }
+
+      function addPlayer(players, rawName, id = `p_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`) {
+        const name = String(rawName ?? '').trim();
+        if (!name) return players;
+        return [...players, { id, name, scores: [] }];
+      }
+
+      function renamePlayer(players, id, rawName) {
+        const name = String(rawName ?? '').trim();
+        if (!name) return players;
+        return players.map((p) => (p.id === id ? { ...p, name } : p));
+      }
+
+      function removePlayer(players, id) {
+        return players.filter((p) => p.id !== id);
+      }
+
+      function setScore(players, id, roundIndex, sign, rawInput) {
+        const amount = Number(rawInput);
+        if (!Number.isFinite(amount) || amount <= 0 || roundIndex < 0) return players;
+        const delta = sign === '-' ? -amount : amount;
+        return players.map((p) => {
+          if (p.id !== id) return p;
+          const next = p.scores.slice();
+          while (next.length < roundIndex) next.push(null);
+          next[roundIndex] = delta;
+          return { ...p, scores: next };
+        });
+      }
+
+      function clearScore(players, id, roundIndex) {
+        return players.map((p) => {
+          if (p.id !== id || roundIndex < 0 || roundIndex >= p.scores.length) return p;
+          const next = p.scores.slice();
+          next[roundIndex] = null;
+          return { ...p, scores: trimTrailingNulls(next) };
+        });
+      }
+
+      function resetScoresOnly(players) {
+        return players.map((p) => ({ ...p, scores: [] }));
+      }
+
+      function autoFillLastPlayer(players, roundIndex) {
+        if (players.length < 2 || roundIndex < 0) {
+          return { players, filled: null };
+        }
+
+        let emptyPlayer = null;
+        let emptyCount = 0;
+        let sum = 0;
+
+        for (const p of players) {
+          const v = p.scores[roundIndex];
+          if (typeof v === 'number' && Number.isFinite(v)) {
+            sum += v;
+          } else {
+            emptyPlayer = p;
+            emptyCount += 1;
+          }
+        }
+
+        if (emptyCount !== 1 || !emptyPlayer) {
+          return { players, filled: null };
+        }
+
+        const needed = sum === 0 ? 0 : -sum;
+        const nextPlayers = players.map((p) => {
+          if (p.id !== emptyPlayer.id) return p;
+          const next = p.scores.slice();
+          while (next.length < roundIndex) next.push(null);
+          next[roundIndex] = needed;
+          return { ...p, scores: next };
+        });
+
+        return {
+          players: nextPlayers,
+          filled: { playerId: emptyPlayer.id, name: emptyPlayer.name, roundIndex, value: needed },
+        };
+      }
+
+      function getPlayerSummary(player) {
+        let total = 0;
+        let plusTotal = 0;
+        let minusTotal = 0;
+        let count = 0;
+
+        for (const v of player.scores) {
+          if (typeof v !== 'number' || !Number.isFinite(v)) continue;
+          count += 1;
+          total += v;
+          if (v > 0) plusTotal += v;
+          else if (v < 0) minusTotal += Math.abs(v);
+        }
+
+        return { total, plusTotal, minusTotal, count };
+      }
+
+      function getGrandTotal(players) {
+        let sum = 0;
+        for (const p of players) sum += getPlayerSummary(p).total;
+        return sum;
+      }
+
+      function getRowCount(players) {
+        let maxLen = 0;
+        for (const p of players) {
+          if (p.scores.length > maxLen) maxLen = p.scores.length;
+        }
+        return maxLen + 1;
+      }
+
+      function getRankings(players) {
+        const items = players.map((p) => ({ id: p.id, name: p.name, ...getPlayerSummary(p) }));
+        items.sort((a, b) => b.total - a.total);
+        let rank = 0;
+        return items.map((item, idx) => {
+          if (idx === 0 || item.total !== items[idx - 1].total) rank = idx + 1;
+          return { ...item, rank };
+        });
+      }
+
+      function formatNumber(n) {
+        return Number(n).toLocaleString('ko-KR');
+      }
+
+      function formatSigned(n) {
+        if (n > 0) return `+${formatNumber(n)}`;
+        if (n < 0) return `−${formatNumber(Math.abs(n))}`;
+        return '0';
+      }
+
+      function parsePlayers(raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed)) return [];
+          return parsed
+            .filter((p) => p && typeof p.id === 'string' && typeof p.name === 'string' && p.name.trim())
+            .map((p) => ({
+              id: p.id,
+              name: p.name.trim(),
+              scores: trimTrailingNulls(
+                Array.isArray(p.scores)
+                  ? p.scores.map((v) => (typeof v === 'number' && Number.isFinite(v) ? v : null))
+                  : []
+              ),
+            }));
+        } catch {
+          return [];
+        }
+      }
+
+      const api = {
+        MAX_DIGITS,
+        STORAGE_KEY,
+        sanitizeInput,
+        applyQuickDelta,
+        addPlayer,
+        renamePlayer,
+        removePlayer,
+        setScore,
+        clearScore,
+        resetScoresOnly,
+        autoFillLastPlayer,
+        getPlayerSummary,
+        getGrandTotal,
+        getRowCount,
+        getRankings,
+        formatNumber,
+        formatSigned,
+        parsePlayers,
+      };
+
+      if (typeof module !== 'undefined' && module.exports) {
+        module.exports = api;
+      } else {
+        root.ScoreLogic = api;
+      }
+    })(typeof window !== 'undefined' ? window : globalThis);
+  </script>
+  <script>
+    (function () {
+      'use strict';
+
+      const {
+        STORAGE_KEY,
+        sanitizeInput,
+        applyQuickDelta,
+        addPlayer,
+        renamePlayer,
+        removePlayer,
+        setScore,
+        clearScore,
+        resetScoresOnly,
+        autoFillLastPlayer,
+        getPlayerSummary,
+        getGrandTotal,
+        getRowCount,
+        getRankings,
+        formatNumber,
+        formatSigned,
+        parsePlayers,
+      } = window.ScoreLogic;
+
+      const el = {
+        setupView: document.getElementById('setupView'),
+        boardView: document.getElementById('boardView'),
+        addPlayerForm: document.getElementById('addPlayerForm'),
+        playerNameInput: document.getElementById('playerNameInput'),
+        setupList: document.getElementById('setupList'),
+        startBtn: document.getElementById('startBtn'),
+        backToSetupBtn: document.getElementById('backToSetupBtn'),
+        playerCount: document.getElementById('playerCount'),
+        emptyState: document.getElementById('emptyState'),
+        tableScroll: document.getElementById('tableScroll'),
+        tableHead: document.getElementById('tableHead'),
+        tableBody: document.getElementById('tableBody'),
+        resetBtn: document.getElementById('resetBtn'),
+        resultBtn: document.getElementById('resultBtn'),
+        padOverlay: document.getElementById('padOverlay'),
+        padTitle: document.getElementById('padTitle'),
+        padDisplay: document.getElementById('padDisplay'),
+        padLabel: document.getElementById('padLabel'),
+        padValue: document.getElementById('padValue'),
+        padDeleteBtn: document.getElementById('padDeleteBtn'),
+        padCloseBtn: document.getElementById('padCloseBtn'),
+        quickRow: document.getElementById('quickRow'),
+        keypad: document.getElementById('keypad'),
+        signPlusBtn: document.getElementById('signPlusBtn'),
+        signMinusBtn: document.getElementById('signMinusBtn'),
+        padConfirmBtn: document.getElementById('padConfirmBtn'),
+        playerOverlay: document.getElementById('playerOverlay'),
+        editNameInput: document.getElementById('editNameInput'),
+        cancelPlayerBtn: document.getElementById('cancelPlayerBtn'),
+        savePlayerBtn: document.getElementById('savePlayerBtn'),
+        deletePlayerBtn: document.getElementById('deletePlayerBtn'),
+        resultOverlay: document.getElementById('resultOverlay'),
+        resultWarn: document.getElementById('resultWarn'),
+        rankList: document.getElementById('rankList'),
+        continueBtn: document.getElementById('continueBtn'),
+        clearScoresBtn: document.getElementById('clearScoresBtn'),
+        clearAllFromResultBtn: document.getElementById('clearAllFromResultBtn'),
+        resetOverlay: document.getElementById('resetOverlay'),
+        resetScoresBtn: document.getElementById('resetScoresBtn'),
+        cancelResetBtn: document.getElementById('cancelResetBtn'),
+      };
+
+      let players = loadPlayers();
+      let currentView = players.length > 0 ? 'board' : 'setup';
+      let editingCell = null; // { playerId, roundIndex }
+      let padInput = '';
+      let padSign = '+';
+      let editingPlayerId = null;
+      let prevTotals = new Map();
+      let flashCells = new Set();
+      const activeRafs = new WeakMap();
+
+      function prefersReducedMotion() {
+        return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      }
+
+      function animateNumber(node, from, to, duration = 220) {
+        const prevRaf = activeRafs.get(node);
+        if (prevRaf) cancelAnimationFrame(prevRaf);
+
+        if (prefersReducedMotion() || from === to) {
+          node.textContent = formatSigned(to);
+          return;
+        }
+        const start = performance.now();
+        function frame(now) {
+          const t = Math.min(1, (now - start) / duration);
+          const eased = 1 - Math.pow(1 - t, 4);
+          const current = Math.round(from + (to - from) * eased);
+          node.textContent = formatSigned(current);
+          if (t < 1) {
+            activeRafs.set(node, requestAnimationFrame(frame));
+          } else {
+            node.textContent = formatSigned(to);
+            activeRafs.delete(node);
+          }
+        }
+        activeRafs.set(node, requestAnimationFrame(frame));
+      }
+
+      function tickPadValue() {
+        el.padValue.classList.remove('tick');
+        void el.padValue.offsetWidth;
+        el.padValue.classList.add('tick');
+      }
+
+      function setView(view) {
+        currentView = players.length === 0 ? 'setup' : view;
+        el.setupView.hidden = currentView !== 'setup';
+        el.boardView.hidden = currentView !== 'board';
+      }
+
+      function renderSetup() {
+        const hasPlayers = players.length > 0;
+        el.emptyState.hidden = hasPlayers;
+        el.setupList.hidden = !hasPlayers;
+        el.startBtn.disabled = !hasPlayers;
+        el.startBtn.textContent = hasPlayers
+          ? `시작 (${players.length}명)`
+          : '시작';
+
+        el.setupList.innerHTML = '';
+        for (const p of players) {
+          const li = document.createElement('li');
+          li.className = 'setup-item';
+
+          const name = document.createElement('span');
+          name.className = 'setup-item-name';
+          name.textContent = p.name;
+
+          const rm = document.createElement('button');
+          rm.type = 'button';
+          rm.className = 'setup-remove-btn';
+          rm.dataset.removeId = p.id;
+          rm.setAttribute('aria-label', `${p.name} 빼기`);
+          rm.textContent = '×';
+
+          li.append(name, rm);
+          el.setupList.appendChild(li);
+        }
+      }
+
+      function loadPlayers() {
+        try {
+          return parsePlayers(sessionStorage.getItem(STORAGE_KEY));
+        } catch {
+          return [];
+        }
+      }
+
+      function savePlayers() {
+        try {
+          sessionStorage.setItem(STORAGE_KEY, JSON.stringify(players));
+        } catch {
+          // 저장 공간 오류 시에도 화면 동작 유지
+        }
+      }
+
+      function vibrate(ms) {
+        if (navigator.vibrate) navigator.vibrate(ms);
+      }
+
+      function scoreClass(n) {
+        if (n > 0) return 'plus';
+        if (n < 0) return 'minus';
+        return '';
+      }
+
+      function renderTable() {
+        renderSetup();
+        setView(currentView);
+        el.playerCount.textContent = `${players.length}명`;
+        if (players.length === 0) return;
+
+        const summaries = new Map(players.map((p) => [p.id, getPlayerSummary(p)]));
+        const anyScored = Array.from(summaries.values()).some((s) => s.count > 0);
+        const topScore = anyScored
+          ? Math.max(...Array.from(summaries.values()).map((s) => s.total))
+          : null;
+
+        // 헤더 (이름 + 자동 합계)
+        el.tableHead.innerHTML = '';
+        const headRow = document.createElement('tr');
+        const corner = document.createElement('th');
+        corner.className = 'round-col';
+        corner.textContent = '합계';
+        headRow.appendChild(corner);
+
+        for (const p of players) {
+          const s = summaries.get(p.id);
+          const th = document.createElement('th');
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'player-header-btn';
+          btn.dataset.playerId = p.id;
+          btn.setAttribute('aria-label', `${p.name} 이름 수정 또는 삭제`);
+
+          if (anyScored && players.length >= 2 && s.total === topScore) {
+            const badge = document.createElement('span');
+            badge.className = 'leader-badge';
+            badge.textContent = '1등';
+            btn.appendChild(badge);
+          }
+
+          const nameEl = document.createElement('span');
+          nameEl.className = 'player-name';
+          nameEl.textContent = p.name;
+
+          const totalEl = document.createElement('span');
+          totalEl.className = `player-total ${scoreClass(s.total)}`.trim();
+          const prev = prevTotals.has(p.id) ? prevTotals.get(p.id) : s.total;
+          totalEl.textContent = formatSigned(prev);
+
+          if (prev !== s.total) {
+            totalEl.classList.add('bump');
+            animateNumber(totalEl, prev, s.total, 220);
+          }
+
+          btn.append(nameEl, totalEl);
+          th.appendChild(btn);
+          headRow.appendChild(th);
+        }
+        el.tableHead.appendChild(headRow);
+        prevTotals = new Map(players.map((p) => [p.id, summaries.get(p.id).total]));
+
+        // 본문 (1판, 2판, ... + 아래 빈 칸 1줄)
+        const rows = getRowCount(players);
+        el.tableBody.innerHTML = '';
+        const frag = document.createDocumentFragment();
+
+        for (let r = 0; r < rows; r++) {
+          const tr = document.createElement('tr');
+          const roundTh = document.createElement('th');
+          roundTh.scope = 'row';
+          roundTh.className = 'round-col';
+          roundTh.textContent = `${r + 1}판`;
+          tr.appendChild(roundTh);
+
+          for (const p of players) {
+            const td = document.createElement('td');
+            const val = p.scores[r];
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'cell-btn';
+            btn.dataset.playerId = p.id;
+            btn.dataset.roundIndex = String(r);
+
+            if (typeof val === 'number') {
+              const cls = scoreClass(val);
+              if (cls) btn.classList.add(cls);
+              btn.textContent = formatSigned(val);
+              if (flashCells.has(`${p.id}:${r}`)) {
+                btn.classList.add(val > 0 ? 'flash-plus' : val < 0 ? 'flash-minus' : 'flash-neutral');
+              }
+            } else if (r === p.scores.length) {
+              btn.classList.add('next-empty');
+              btn.textContent = '+';
+              btn.setAttribute('aria-label', `${p.name} ${r + 1}판 점수 입력`);
+            } else {
+              btn.textContent = '·';
+            }
+
+            td.appendChild(btn);
+            tr.appendChild(td);
+          }
+          frag.appendChild(tr);
+        }
+        el.tableBody.appendChild(frag);
+        flashCells.clear();
+      }
+
+      function renderPad() {
+        const isMinus = padSign === '-';
+        el.signPlusBtn.classList.toggle('active', !isMinus);
+        el.signPlusBtn.setAttribute('aria-pressed', String(!isMinus));
+        el.signMinusBtn.classList.toggle('active', isMinus);
+        el.signMinusBtn.setAttribute('aria-pressed', String(isMinus));
+
+        const prefix = isMinus ? '−' : '+';
+        if (padInput === '') {
+          el.padValue.textContent = `${prefix}0`;
+          el.padValue.className = 'pad-value placeholder';
+        } else {
+          el.padValue.textContent = `${prefix}${formatNumber(padInput)}`;
+          el.padValue.className = `pad-value ${isMinus ? 'minus' : 'plus'}`;
+        }
+      }
+
+      function setPadSign(sign) {
+        padSign = sign === '-' ? '-' : '+';
+        renderPad();
+        vibrate(8);
+      }
+
+      function openPad(playerId, roundIndex) {
+        const player = players.find((p) => p.id === playerId);
+        if (!player) return;
+        editingCell = { playerId, roundIndex };
+        const existing = player.scores[roundIndex];
+        const hasExisting = typeof existing === 'number';
+        padInput = hasExisting ? String(Math.abs(existing)) : '';
+        padSign = hasExisting && existing < 0 ? '-' : '+';
+        el.padTitle.textContent = `${player.name} · ${roundIndex + 1}판 점수`;
+        el.padLabel.textContent = hasExisting
+          ? `기존 ${formatSigned(existing)}`
+          : '+ / − 선택 후 입력';
+        el.padDeleteBtn.hidden = !hasExisting;
+        renderPad();
+        el.padOverlay.hidden = false;
+      }
+
+      function closePad() {
+        editingCell = null;
+        el.padOverlay.hidden = true;
+      }
+
+      function commitPad() {
+        if (!editingCell) return;
+        const next = setScore(players, editingCell.playerId, editingCell.roundIndex, padSign, padInput);
+        if (next === players) {
+          el.padDisplay.classList.remove('shake');
+          void el.padDisplay.offsetWidth;
+          el.padDisplay.classList.add('shake');
+          el.padLabel.textContent = '먼저 숫자를 눌러주세요';
+          vibrate(30);
+          return;
+        }
+        const targetRound = editingCell.roundIndex;
+        const targetPlayer = editingCell.playerId;
+        const auto = autoFillLastPlayer(next, targetRound);
+        players = auto.players;
+        flashCells = new Set([`${targetPlayer}:${targetRound}`]);
+        if (auto.filled) {
+          flashCells.add(`${auto.filled.playerId}:${auto.filled.roundIndex}`);
+        }
+        savePlayers();
+        const wasLastRow = targetRound === getRowCount(players) - 2;
+        closePad();
+        renderTable();
+        if (wasLastRow) {
+          el.tableScroll.scrollTop = el.tableScroll.scrollHeight;
+        }
+        vibrate(15);
+      }
+
+      function openResult() {
+        const grandTotal = getGrandTotal(players);
+        if (grandTotal === 0) {
+          el.resultWarn.hidden = true;
+        } else {
+          el.resultWarn.hidden = false;
+          el.resultWarn.textContent = `합계 ${formatSigned(grandTotal)} (0 필요)`;
+        }
+
+        const rankings = getRankings(players);
+        el.rankList.innerHTML = '';
+        rankings.forEach((r, idx) => {
+          const li = document.createElement('li');
+          li.className = `rank-item${r.rank === 1 && r.count > 0 ? ' top' : ''}`;
+          li.style.animationDelay = `${idx * 30}ms`;
+
+          const rankNum = document.createElement('span');
+          rankNum.className = 'rank-num';
+          rankNum.textContent = `${r.rank}등`;
+
+          const info = document.createElement('div');
+          info.className = 'rank-info';
+          const name = document.createElement('div');
+          name.className = 'rank-name';
+          name.textContent = r.name;
+          const sub = document.createElement('div');
+          sub.className = 'rank-sub';
+          sub.textContent = `${r.count}판 · +${formatNumber(r.plusTotal)} / −${formatNumber(r.minusTotal)}`;
+          info.append(name, sub);
+
+          const total = document.createElement('span');
+          total.className = `rank-total ${scoreClass(r.total)}`.trim();
+          total.textContent = formatSigned(0);
+
+          li.append(rankNum, info, total);
+          el.rankList.appendChild(li);
+
+          setTimeout(() => animateNumber(total, 0, r.total, 260), idx * 30);
+        });
+        el.resultOverlay.hidden = false;
+      }
+
+      // 참가자 추가 / 삭제 / 화면 전환
+      el.addPlayerForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const next = addPlayer(players, el.playerNameInput.value);
+        if (next === players) {
+          el.playerNameInput.focus();
+          return;
+        }
+        players = next;
+        el.playerNameInput.value = '';
+        savePlayers();
+        renderTable();
+        el.setupList.scrollTop = el.setupList.scrollHeight;
+        el.playerNameInput.focus();
+        vibrate(12);
+      });
+
+      el.setupList.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-remove-id]');
+        if (!btn) return;
+        players = removePlayer(players, btn.dataset.removeId);
+        savePlayers();
+        renderTable();
+        vibrate(10);
+      });
+
+      el.startBtn.addEventListener('click', () => {
+        const pending = el.playerNameInput.value.trim();
+        if (pending) {
+          players = addPlayer(players, pending);
+          el.playerNameInput.value = '';
+          savePlayers();
+        }
+        if (players.length === 0) return;
+        currentView = 'board';
+        renderTable();
+        vibrate(15);
+      });
+
+      el.backToSetupBtn.addEventListener('click', () => {
+        currentView = 'setup';
+        renderTable();
+      });
+
+      // 표 클릭 (헤더: 이름 수정 / 셀: 점수 입력)
+      el.tableHead.addEventListener('click', (e) => {
+        const btn = e.target.closest('.player-header-btn');
+        if (!btn) return;
+        const player = players.find((p) => p.id === btn.dataset.playerId);
+        if (!player) return;
+        editingPlayerId = player.id;
+        el.editNameInput.value = player.name;
+        el.playerOverlay.hidden = false;
+        setTimeout(() => el.editNameInput.focus(), 40);
+      });
+
+      el.tableBody.addEventListener('click', (e) => {
+        const btn = e.target.closest('.cell-btn');
+        if (!btn) return;
+        openPad(btn.dataset.playerId, Number(btn.dataset.roundIndex));
+      });
+
+      // 숫자패드 시트 이벤트
+      el.quickRow.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-delta]');
+        if (!btn) return;
+        const next = applyQuickDelta(padSign, padInput, Number(btn.dataset.delta));
+        padSign = next.sign;
+        padInput = next.input;
+        renderPad();
+        tickPadValue();
+        vibrate(8);
+      });
+
+      el.keypad.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-key]');
+        if (!btn) return;
+        padInput = sanitizeInput(padInput, btn.dataset.key);
+        renderPad();
+        tickPadValue();
+        vibrate(8);
+      });
+
+      el.signPlusBtn.addEventListener('click', () => setPadSign('+'));
+      el.signMinusBtn.addEventListener('click', () => setPadSign('-'));
+      el.padConfirmBtn.addEventListener('click', commitPad);
+      el.padDeleteBtn.addEventListener('click', () => {
+        if (!editingCell) return;
+        players = clearScore(players, editingCell.playerId, editingCell.roundIndex);
+        savePlayers();
+        closePad();
+        renderTable();
+        vibrate(15);
+      });
+      el.padCloseBtn.addEventListener('click', closePad);
+      el.padOverlay.addEventListener('click', (e) => {
+        if (e.target === el.padOverlay) closePad();
+      });
+
+      // 키보드 입력 지원 (점수 입력 시트 열림 시 숫자/지우기/부호/Enter/Esc)
+      document.addEventListener('keydown', (e) => {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+        if (!el.padOverlay.hidden) {
+          if (e.key >= '0' && e.key <= '9') {
+            e.preventDefault();
+            padInput = sanitizeInput(padInput, e.key);
+            renderPad();
+          } else if (e.key === 'Backspace') {
+            e.preventDefault();
+            padInput = sanitizeInput(padInput, 'back');
+            renderPad();
+          } else if (e.key === 'Delete') {
+            e.preventDefault();
+            padInput = '';
+            renderPad();
+          } else if (e.key === '+' || e.key === '=') {
+            e.preventDefault();
+            setPadSign('+');
+          } else if (e.key === '-') {
+            e.preventDefault();
+            setPadSign('-');
+          } else if (e.key === 'Enter') {
+            e.preventDefault();
+            commitPad();
+          } else if (e.key === 'Escape') {
+            e.preventDefault();
+            closePad();
+          }
+          return;
+        }
+
+        if (e.key === 'Escape') {
+          if (!el.playerOverlay.hidden) el.playerOverlay.hidden = true;
+          else if (!el.resultOverlay.hidden) el.resultOverlay.hidden = true;
+          else if (!el.resetOverlay.hidden) el.resetOverlay.hidden = true;
+        }
+      });
+
+      // 참가자 수정/삭제 모달
+      el.cancelPlayerBtn.addEventListener('click', () => {
+        el.playerOverlay.hidden = true;
+      });
+      el.savePlayerBtn.addEventListener('click', () => {
+        if (!editingPlayerId) return;
+        players = renamePlayer(players, editingPlayerId, el.editNameInput.value);
+        savePlayers();
+        el.playerOverlay.hidden = true;
+        renderTable();
+      });
+      el.deletePlayerBtn.addEventListener('click', () => {
+        if (!editingPlayerId) return;
+        players = removePlayer(players, editingPlayerId);
+        savePlayers();
+        el.playerOverlay.hidden = true;
+        renderTable();
+      });
+
+      // 하단 버튼 & 결과/초기화 모달
+      el.resultBtn.addEventListener('click', openResult);
+      el.continueBtn.addEventListener('click', () => {
+        el.resultOverlay.hidden = true;
+      });
+
+      function doClearScores() {
+        players = resetScoresOnly(players);
+        savePlayers();
+        el.resetOverlay.hidden = true;
+        el.resultOverlay.hidden = true;
+        renderTable();
+        vibrate(20);
+      }
+
+      function doClearAll() {
+        players = [];
+        currentView = 'setup';
+        savePlayers();
+        el.resetOverlay.hidden = true;
+        el.resultOverlay.hidden = true;
+        renderTable();
+        vibrate(25);
+      }
+
+      el.resetBtn.addEventListener('click', () => {
+        el.resetOverlay.hidden = false;
+      });
+      el.cancelResetBtn.addEventListener('click', () => {
+        el.resetOverlay.hidden = true;
+      });
+      el.resetScoresBtn.addEventListener('click', doClearScores);
+      el.clearScoresBtn.addEventListener('click', doClearScores);
+      el.clearAllFromResultBtn.addEventListener('click', doClearAll);
+
+      renderTable();
+    })();
+  </script>
+</body>
+</html>
