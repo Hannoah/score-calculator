@@ -9,7 +9,8 @@
   <meta name="apple-mobile-web-app-title" content="판돈 계산기" />
   <title>판돈 계산기</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23191f28'/%3E%3Cpath d='M18 22h14M25 15v14M34 42h14' stroke='%23ffffff' stroke-width='5' stroke-linecap='round'/%3E%3Cline x1='20' y1='46' x2='44' y2='18' stroke='%236b7684' stroke-width='3' stroke-linecap='round' opacity='0.55'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-kopubworld@1.0.3/css/dotum.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-kopubworld@1.0.3/css/dotum.min.css" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-kopubworld@1.0.3/css/dotum.min.css" /></noscript>
   <style>
     :root {
       --bg: #f2f4f7;
@@ -103,10 +104,6 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    .screen[hidden] {
-      display: none;
-    }
-
     /* 1단계: 참가자 설정 화면 */
     .setup-header {
       padding: 16px 4px 6px;
@@ -188,7 +185,6 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      touch-action: manipulation;
       flex-shrink: 0;
     }
 
@@ -206,7 +202,6 @@
       font-weight: 700;
       letter-spacing: -0.01em;
       cursor: pointer;
-      touch-action: manipulation;
       flex-shrink: 0;
     }
 
@@ -244,7 +239,6 @@
       font-weight: 700;
       line-height: 1;
       cursor: pointer;
-      touch-action: manipulation;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -324,7 +318,6 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      touch-action: manipulation;
       flex-shrink: 0;
     }
 
@@ -462,7 +455,6 @@
       background: transparent;
       padding: 10px 6px 8px;
       cursor: pointer;
-      touch-action: manipulation;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -516,7 +508,6 @@
       font-weight: 700;
       font-variant-numeric: tabular-nums;
       cursor: pointer;
-      touch-action: manipulation;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -561,7 +552,6 @@
       font-size: var(--fs-md);
       font-weight: 700;
       cursor: pointer;
-      touch-action: manipulation;
       box-shadow: var(--shadow);
     }
 
@@ -571,12 +561,7 @@
       color: var(--surface);
     }
 
-    .bar-btn:disabled {
-      opacity: 0.45;
-      cursor: default;
-    }
-
-    .bar-btn:active:not(:disabled) {
+    .bar-btn:active {
       transform: scale(0.98);
     }
 
@@ -651,10 +636,6 @@
     .overlay.center {
       align-items: center;
       padding: 18px;
-    }
-
-    .overlay[hidden] {
-      display: none;
     }
 
     .sheet {
@@ -746,7 +727,6 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      touch-action: manipulation;
     }
 
     .mini-btn.danger {
@@ -802,7 +782,6 @@
       font-weight: 700;
       line-height: 1;
       cursor: pointer;
-      touch-action: manipulation;
     }
 
     .toggle-btn.active.plus {
@@ -828,7 +807,6 @@
       font-weight: 700;
       line-height: 1;
       cursor: pointer;
-      touch-action: manipulation;
     }
 
     .confirm-btn:active {
@@ -867,7 +845,7 @@
 
     .add-btn:active,
     .start-btn:active:not(:disabled),
-    .bar-btn.primary:active:not(:disabled),
+    .bar-btn.primary:active,
     .confirm-btn:active {
       transform: translateY(2px);
       box-shadow: 0 1px 0 rgba(15, 23, 42, 0.22), 0 2px 6px rgba(15, 23, 42, 0.12);
@@ -883,7 +861,6 @@
       font-weight: 700;
       font-variant-numeric: tabular-nums;
       cursor: pointer;
-      touch-action: manipulation;
       box-shadow: 0 2px 0 rgba(49, 130, 246, 0.16);
     }
 
@@ -916,7 +893,6 @@
       font-weight: 700;
       font-variant-numeric: tabular-nums;
       cursor: pointer;
-      touch-action: manipulation;
       box-shadow: 0 3px 0 rgba(15, 23, 42, 0.08);
     }
 
@@ -1032,7 +1008,6 @@
       font-size: var(--fs-md);
       font-weight: 700;
       cursor: pointer;
-      touch-action: manipulation;
     }
 
     .modal-btn.dark {
@@ -1198,14 +1173,16 @@
   <div class="overlay center" id="playerOverlay" role="dialog" aria-modal="true" aria-labelledby="playerModalTitle" hidden>
     <div class="modal">
       <h2 id="playerModalTitle">참가자 수정</h2>
-      <input type="text" class="edit-name-input" id="editNameInput" maxlength="12" autocomplete="off" />
-      <div class="modal-stack">
-        <div class="modal-row">
-          <button type="button" class="modal-btn" id="cancelPlayerBtn">취소</button>
-          <button type="button" class="modal-btn dark" id="savePlayerBtn">저장</button>
+      <form id="editPlayerForm">
+        <input type="text" class="edit-name-input" id="editNameInput" maxlength="12" autocomplete="off" />
+        <div class="modal-stack">
+          <div class="modal-row">
+            <button type="button" class="modal-btn" id="cancelPlayerBtn">취소</button>
+            <button type="submit" class="modal-btn dark" id="savePlayerBtn">저장</button>
+          </div>
+          <button type="button" class="modal-btn danger" id="deletePlayerBtn">삭제</button>
         </div>
-        <button type="button" class="modal-btn danger" id="deletePlayerBtn">삭제</button>
-      </div>
+      </form>
     </div>
   </div>
 
@@ -1225,11 +1202,11 @@
     </div>
   </div>
 
-  <!-- 점수 지우기 확인 모달 -->
+  <!-- 확인 모달 -->
   <div class="overlay center" id="resetOverlay" role="dialog" aria-modal="true" aria-labelledby="resetTitle" hidden>
     <div class="modal">
       <h2 id="resetTitle">점수 지우기</h2>
-      <p class="modal-desc">참가자는 남고 점수만 0이 됩니다.</p>
+      <p class="modal-desc" id="resetDesc">참가자는 남고 점수만 0이 됩니다.</p>
       <div class="modal-row">
         <button type="button" class="modal-btn" id="cancelResetBtn">취소</button>
         <button type="button" class="modal-btn danger" id="resetScoresBtn">지우기</button>
@@ -1245,14 +1222,15 @@
       const STORAGE_KEY = 'score_calculator_sheet_v2';
 
       function sanitizeInput(current, key) {
-        if (key === 'clear') return '';
         if (key === 'back') return current.slice(0, -1);
         if (!/^(?:[0-9]|00)$/.test(key)) return current;
-
-        const next = (current === '0' ? '' : current) + key;
-        const trimmed = next.replace(/^0+/, '');
-        if (!trimmed) return '';
-        return trimmed.length > MAX_DIGITS ? current : trimmed;
+        if (current === '') return key === '00' ? '' : key;
+        if (current === '0') {
+          if (key === '0' || key === '00') return '0';
+          return key;
+        }
+        const next = current + key;
+        return next.length > MAX_DIGITS ? current : next;
       }
 
       function applyQuickDelta(sign, rawInput, delta) {
@@ -1264,7 +1242,7 @@
         }
         const next = current + amount;
         const nextAbs = String(Math.abs(next));
-        if (nextAbs.length > MAX_DIGITS) {
+        if (nextAbs.length > MAX_DIGITS && Math.abs(next) > Math.abs(current)) {
           return { sign, input: rawInput };
         }
         if (next === 0) return { sign: '+', input: '' };
@@ -1294,9 +1272,10 @@
       }
 
       function setScore(players, id, roundIndex, sign, rawInput) {
+        if (rawInput === '' || rawInput == null) return players;
         const amount = Number(rawInput);
-        if (!Number.isFinite(amount) || amount <= 0 || roundIndex < 0) return players;
-        const delta = sign === '-' ? -amount : amount;
+        if (!Number.isFinite(amount) || amount < 0 || !Number.isInteger(roundIndex) || roundIndex < 0) return players;
+        const delta = amount === 0 ? 0 : sign === '-' ? -amount : amount;
         return players.map((p) => {
           if (p.id !== id) return p;
           const next = p.scores.slice();
@@ -1380,6 +1359,23 @@
         return sum;
       }
 
+      function getRoundStatus(players, roundIndex) {
+        let filled = 0;
+        let sum = 0;
+        for (const p of players) {
+          const v = p.scores[roundIndex];
+          if (typeof v === 'number' && Number.isFinite(v)) {
+            filled += 1;
+            sum += v;
+          }
+        }
+        return {
+          filled,
+          sum,
+          mismatch: players.length >= 2 && filled === players.length && sum !== 0,
+        };
+      }
+
       function getRowCount(players) {
         let maxLen = 0;
         for (const p of players) {
@@ -1442,6 +1438,7 @@
         autoFillLastPlayer,
         getPlayerSummary,
         getGrandTotal,
+        getRoundStatus,
         getRowCount,
         getRankings,
         formatNumber,
@@ -1473,6 +1470,7 @@
         autoFillLastPlayer,
         getPlayerSummary,
         getGrandTotal,
+        getRoundStatus,
         getRowCount,
         getRankings,
         formatNumber,
@@ -1508,9 +1506,9 @@
         signMinusBtn: document.getElementById('signMinusBtn'),
         padConfirmBtn: document.getElementById('padConfirmBtn'),
         playerOverlay: document.getElementById('playerOverlay'),
+        editPlayerForm: document.getElementById('editPlayerForm'),
         editNameInput: document.getElementById('editNameInput'),
         cancelPlayerBtn: document.getElementById('cancelPlayerBtn'),
-        savePlayerBtn: document.getElementById('savePlayerBtn'),
         deletePlayerBtn: document.getElementById('deletePlayerBtn'),
         resultOverlay: document.getElementById('resultOverlay'),
         resultWarn: document.getElementById('resultWarn'),
@@ -1519,6 +1517,8 @@
         clearScoresBtn: document.getElementById('clearScoresBtn'),
         clearAllFromResultBtn: document.getElementById('clearAllFromResultBtn'),
         resetOverlay: document.getElementById('resetOverlay'),
+        resetTitle: document.getElementById('resetTitle'),
+        resetDesc: document.getElementById('resetDesc'),
         resetScoresBtn: document.getElementById('resetScoresBtn'),
         cancelResetBtn: document.getElementById('cancelResetBtn'),
       };
@@ -1531,6 +1531,8 @@
       let editingPlayerId = null;
       let prevTotals = new Map();
       let flashCells = new Set();
+      let pendingConfirm = null;
+      let resultTimers = [];
       const activeRafs = new WeakMap();
 
       function prefersReducedMotion() {
@@ -1565,6 +1567,14 @@
         el.padValue.classList.remove('tick');
         void el.padValue.offsetWidth;
         el.padValue.classList.add('tick');
+      }
+
+      function shakePad(message) {
+        el.padDisplay.classList.remove('shake');
+        void el.padDisplay.offsetWidth;
+        el.padDisplay.classList.add('shake');
+        el.padLabel.textContent = message;
+        vibrate(30);
       }
 
       function setView(view) {
@@ -1633,7 +1643,7 @@
         renderSetup();
         setView(currentView);
         el.playerCount.textContent = `${players.length}명`;
-        if (players.length === 0) return;
+        if (players.length === 0 || currentView !== 'board') return;
 
         const summaries = new Map(players.map((p) => [p.id, getPlayerSummary(p)]));
         const anyScored = Array.from(summaries.values()).some((s) => s.count > 0);
@@ -1658,7 +1668,7 @@
           btn.dataset.playerId = p.id;
           btn.setAttribute('aria-label', `${p.name} 이름 수정 또는 삭제`);
 
-          if (anyScored && players.length >= 2 && s.total === topScore) {
+          if (anyScored && players.length >= 2 && s.total === topScore && s.count > 0) {
             const badge = document.createElement('span');
             badge.className = 'leader-badge';
             badge.textContent = '1등';
@@ -1698,20 +1708,12 @@
           roundTh.className = 'round-col';
           roundTh.textContent = `${r + 1}판`;
 
-          let rowFilled = 0;
-          let rowSum = 0;
-          for (const p of players) {
-            const v = p.scores[r];
-            if (typeof v === 'number' && Number.isFinite(v)) {
-              rowFilled += 1;
-              rowSum += v;
-            }
-          }
-          if (rowFilled === players.length && rowSum !== 0) {
+          const roundStatus = getRoundStatus(players, r);
+          if (roundStatus.mismatch) {
             roundTh.classList.add('mismatch');
             const diffEl = document.createElement('span');
             diffEl.className = 'round-diff';
-            diffEl.textContent = formatSigned(rowSum);
+            diffEl.textContent = formatSigned(roundStatus.sum);
             roundTh.appendChild(diffEl);
           }
 
@@ -1761,6 +1763,9 @@
         if (padInput === '') {
           el.padValue.textContent = `${prefix}0`;
           el.padValue.className = 'pad-value placeholder';
+        } else if (Number(padInput) === 0) {
+          el.padValue.textContent = '0';
+          el.padValue.className = 'pad-value';
         } else {
           el.padValue.textContent = `${prefix}${formatNumber(padInput)}`;
           el.padValue.className = `pad-value ${isMinus ? 'minus' : 'plus'}`;
@@ -1799,11 +1804,7 @@
         if (!editingCell) return;
         const next = setScore(players, editingCell.playerId, editingCell.roundIndex, padSign, padInput);
         if (next === players) {
-          el.padDisplay.classList.remove('shake');
-          void el.padDisplay.offsetWidth;
-          el.padDisplay.classList.add('shake');
-          el.padLabel.textContent = '먼저 숫자를 눌러주세요';
-          vibrate(30);
+          shakePad('먼저 숫자를 눌러주세요');
           return;
         }
         const targetRound = editingCell.roundIndex;
@@ -1824,7 +1825,31 @@
         vibrate(15);
       }
 
+      function clearResultTimers() {
+        for (const id of resultTimers) clearTimeout(id);
+        resultTimers = [];
+      }
+
+      function closeResult() {
+        clearResultTimers();
+        el.resultOverlay.hidden = true;
+      }
+
+      function openConfirm({ title, desc, actionText, onConfirm }) {
+        el.resetTitle.textContent = title;
+        el.resetDesc.textContent = desc;
+        el.resetScoresBtn.textContent = actionText;
+        pendingConfirm = onConfirm;
+        el.resetOverlay.hidden = false;
+      }
+
+      function closeConfirm() {
+        pendingConfirm = null;
+        el.resetOverlay.hidden = true;
+      }
+
       function openResult() {
+        clearResultTimers();
         const grandTotal = getGrandTotal(players);
         if (grandTotal === 0) {
           el.resultWarn.hidden = true;
@@ -1837,7 +1862,7 @@
         el.rankList.innerHTML = '';
         rankings.forEach((r, idx) => {
           const li = document.createElement('li');
-          li.className = `rank-item${r.rank === 1 && r.count > 0 ? ' top' : ''}`;
+          li.className = `rank-item${players.length >= 2 && r.rank === 1 && r.count > 0 ? ' top' : ''}`;
           li.style.animationDelay = `${idx * 30}ms`;
 
           const rankNum = document.createElement('span');
@@ -1861,7 +1886,7 @@
           li.append(rankNum, info, total);
           el.rankList.appendChild(li);
 
-          setTimeout(() => animateNumber(total, 0, r.total, 260), idx * 30);
+          resultTimers.push(setTimeout(() => animateNumber(total, 0, r.total, 260), idx * 30));
         });
         el.resultOverlay.hidden = false;
       }
@@ -1929,10 +1954,26 @@
       });
 
       // 숫자패드 시트 이벤트
+      function handlePadKey(key) {
+        const next = sanitizeInput(padInput, key);
+        if (next === padInput && padInput.length >= window.ScoreLogic.MAX_DIGITS && /^(?:[0-9]|00)$/.test(key)) {
+          shakePad('최대 9자리까지 입력할 수 있습니다');
+          return;
+        }
+        padInput = next;
+        renderPad();
+        tickPadValue();
+        vibrate(8);
+      }
+
       el.quickRow.addEventListener('click', (e) => {
         const btn = e.target.closest('[data-delta]');
         if (!btn) return;
         const next = applyQuickDelta(padSign, padInput, Number(btn.dataset.delta));
+        if (next.input === padInput && next.sign === padSign) {
+          shakePad('최대 9자리까지 입력할 수 있습니다');
+          return;
+        }
         padSign = next.sign;
         padInput = next.input;
         renderPad();
@@ -1943,10 +1984,7 @@
       el.keypad.addEventListener('click', (e) => {
         const btn = e.target.closest('[data-key]');
         if (!btn) return;
-        padInput = sanitizeInput(padInput, btn.dataset.key);
-        renderPad();
-        tickPadValue();
-        vibrate(8);
+        handlePadKey(btn.dataset.key);
       });
 
       el.signPlusBtn.addEventListener('click', () => setPadSign('+'));
@@ -1972,16 +2010,15 @@
         if (!el.padOverlay.hidden) {
           if (e.key >= '0' && e.key <= '9') {
             e.preventDefault();
-            padInput = sanitizeInput(padInput, e.key);
-            renderPad();
+            handlePadKey(e.key);
           } else if (e.key === 'Backspace') {
             e.preventDefault();
-            padInput = sanitizeInput(padInput, 'back');
-            renderPad();
+            handlePadKey('back');
           } else if (e.key === 'Delete') {
             e.preventDefault();
             padInput = '';
             renderPad();
+            tickPadValue();
           } else if (e.key === '+' || e.key === '=') {
             e.preventDefault();
             setPadSign('+');
@@ -1999,17 +2036,21 @@
         }
 
         if (e.key === 'Escape') {
-          if (!el.playerOverlay.hidden) el.playerOverlay.hidden = true;
-          else if (!el.resultOverlay.hidden) el.resultOverlay.hidden = true;
-          else if (!el.resetOverlay.hidden) el.resetOverlay.hidden = true;
+          if (!el.resetOverlay.hidden) closeConfirm();
+          else if (!el.playerOverlay.hidden) el.playerOverlay.hidden = true;
+          else if (!el.resultOverlay.hidden) closeResult();
         }
       });
 
       // 참가자 수정/삭제 모달
+      el.playerOverlay.addEventListener('click', (e) => {
+        if (e.target === el.playerOverlay) el.playerOverlay.hidden = true;
+      });
       el.cancelPlayerBtn.addEventListener('click', () => {
         el.playerOverlay.hidden = true;
       });
-      el.savePlayerBtn.addEventListener('click', () => {
+      el.editPlayerForm.addEventListener('submit', (e) => {
+        e.preventDefault();
         if (!editingPlayerId) return;
         players = renamePlayer(players, editingPlayerId, el.editNameInput.value);
         savePlayers();
@@ -2018,23 +2059,33 @@
       });
       el.deletePlayerBtn.addEventListener('click', () => {
         if (!editingPlayerId) return;
-        players = removePlayer(players, editingPlayerId);
-        savePlayers();
-        el.playerOverlay.hidden = true;
-        renderTable();
+        const target = players.find((p) => p.id === editingPlayerId);
+        if (!target) return;
+        openConfirm({
+          title: '참가자 삭제',
+          desc: `${target.name}님과 기록된 점수가 모두 삭제됩니다.`,
+          actionText: '삭제',
+          onConfirm: () => {
+            players = removePlayer(players, target.id);
+            savePlayers();
+            el.playerOverlay.hidden = true;
+            renderTable();
+            vibrate(20);
+          },
+        });
       });
 
       // 하단 버튼 & 결과/초기화 모달
       el.resultBtn.addEventListener('click', openResult);
-      el.continueBtn.addEventListener('click', () => {
-        el.resultOverlay.hidden = true;
+      el.resultOverlay.addEventListener('click', (e) => {
+        if (e.target === el.resultOverlay) closeResult();
       });
+      el.continueBtn.addEventListener('click', closeResult);
 
       function doClearScores() {
         players = resetScoresOnly(players);
         savePlayers();
-        el.resetOverlay.hidden = true;
-        el.resultOverlay.hidden = true;
+        closeResult();
         renderTable();
         vibrate(20);
       }
@@ -2043,21 +2094,39 @@
         players = [];
         currentView = 'setup';
         savePlayers();
-        el.resetOverlay.hidden = true;
-        el.resultOverlay.hidden = true;
+        closeResult();
         renderTable();
         vibrate(25);
       }
 
-      el.resetBtn.addEventListener('click', () => {
-        el.resetOverlay.hidden = false;
+      function confirmClearScores() {
+        openConfirm({
+          title: '점수 지우기',
+          desc: '참가자는 남고 점수만 0이 됩니다.',
+          actionText: '지우기',
+          onConfirm: doClearScores,
+        });
+      }
+
+      el.resetBtn.addEventListener('click', confirmClearScores);
+      el.clearScoresBtn.addEventListener('click', confirmClearScores);
+      el.clearAllFromResultBtn.addEventListener('click', () => {
+        openConfirm({
+          title: '전체 초기화',
+          desc: '참가자와 모든 점수가 삭제됩니다.',
+          actionText: '초기화',
+          onConfirm: doClearAll,
+        });
       });
-      el.cancelResetBtn.addEventListener('click', () => {
-        el.resetOverlay.hidden = true;
+      el.resetOverlay.addEventListener('click', (e) => {
+        if (e.target === el.resetOverlay) closeConfirm();
       });
-      el.resetScoresBtn.addEventListener('click', doClearScores);
-      el.clearScoresBtn.addEventListener('click', doClearScores);
-      el.clearAllFromResultBtn.addEventListener('click', doClearAll);
+      el.cancelResetBtn.addEventListener('click', closeConfirm);
+      el.resetScoresBtn.addEventListener('click', () => {
+        const action = pendingConfirm;
+        closeConfirm();
+        if (action) action();
+      });
 
       renderTable();
     })();

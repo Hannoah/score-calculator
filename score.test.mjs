@@ -21,14 +21,19 @@ const {
   autoFillLastPlayer,
   getPlayerSummary,
   getGrandTotal,
+  getRoundStatus,
   getRowCount,
   getRankings,
   parsePlayers,
 } = mod.exports;
 
-test('sanitizeInput handles digits, 00, backspace, and max length', () => {
-  assert.equal(sanitizeInput('', '0'), '');
+test('sanitizeInput handles digits, 0, 00, backspace, and max length', () => {
+  assert.equal(sanitizeInput('', '0'), '0');
   assert.equal(sanitizeInput('', '00'), '');
+  assert.equal(sanitizeInput('0', '0'), '0');
+  assert.equal(sanitizeInput('0', '00'), '0');
+  assert.equal(sanitizeInput('0', '5'), '5');
+  assert.equal(sanitizeInput('0', 'back'), '');
   assert.equal(sanitizeInput('5', '00'), '500');
   assert.equal(sanitizeInput('500', 'back'), '50');
   assert.equal(sanitizeInput('123456789', '1'), '123456789');
@@ -41,6 +46,8 @@ test('applyQuickDelta adds/subtracts signed amounts directly', () => {
   assert.deepEqual(applyQuickDelta('+', '600', -1000), { sign: '-', input: '400' });
   assert.deepEqual(applyQuickDelta('-', '400', 400), { sign: '+', input: '' });
   assert.deepEqual(applyQuickDelta('-', '', -500), { sign: '-', input: '500' });
+  assert.deepEqual(applyQuickDelta('+', '999999999', 100), { sign: '+', input: '999999999' });
+  assert.deepEqual(applyQuickDelta('-', '1999999998', 5000), { sign: '-', input: '1999994998' });
 });
 
 test('multi-player add/rename/remove, scores, auto-sum, and rankings', () => {
@@ -53,8 +60,13 @@ test('multi-player add/rename/remove, scores, auto-sum, and rankings', () => {
   players = renamePlayer(players, 'p1', '할아버지');
   assert.equal(players[0].name, '할아버지');
 
-  players = setScore(players, 'p1', 0, '+', '0');
-  assert.equal(getRowCount(players), 1);
+  players = setScore(players, 'p1', 0, '+', '');
+  assert.deepEqual(players[0].scores, []);
+
+  players = setScore(players, 'p1', 0, '-', '0');
+  assert.deepEqual(players[0].scores, [0]);
+  assert.equal(Object.is(players[0].scores[0], 0), true);
+  assert.equal(getRowCount(players), 2);
 
   players = setScore(players, 'p1', 0, '+', '100');
   players = setScore(players, 'p1', 1, '-', '30');
@@ -112,6 +124,23 @@ test('autoFillLastPlayer fills the sole remaining player to make round sum 0', (
   const tieRes = autoFillLastPlayer(tie, 0);
   assert.deepEqual(tieRes.filled, { playerId: 'c', name: 'C', roundIndex: 0, value: 0 });
   assert.equal(Object.is(tieRes.filled.value, 0), true);
+});
+
+test('getRoundStatus flags mismatch only for 2+ completed players', () => {
+  let solo = addPlayer([], '혼자', 'p1');
+  solo = setScore(solo, 'p1', 0, '+', '500');
+  assert.deepEqual(getRoundStatus(solo, 0), { filled: 1, sum: 500, mismatch: false });
+
+  let pair = addPlayer([], 'A', 'a');
+  pair = addPlayer(pair, 'B', 'b');
+  pair = setScore(pair, 'a', 0, '+', '500');
+  assert.deepEqual(getRoundStatus(pair, 0), { filled: 1, sum: 500, mismatch: false });
+
+  pair = setScore(pair, 'b', 0, '+', '200');
+  assert.deepEqual(getRoundStatus(pair, 0), { filled: 2, sum: 700, mismatch: true });
+
+  pair = setScore(pair, 'b', 0, '-', '500');
+  assert.deepEqual(getRoundStatus(pair, 0), { filled: 2, sum: 0, mismatch: false });
 });
 
 test('parsePlayers handles corrupted storage safely', () => {
